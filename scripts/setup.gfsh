@@ -1,0 +1,14 @@
+# Run with: ./scripts/setup.sh
+connect --locator=localhost[10334]
+
+# A REPLICATE region: every server keeps a full copy of the data.
+create region --name=Customers --type=REPLICATE --if-not-exists
+
+# Sample data (String keys -> String values)
+put --region=/Customers --key=C001 --value="Alice Johnson, London"
+put --region=/Customers --key=C002 --value="Bob Smith, New York"
+put --region=/Customers --key=C003 --value="Chitra Rao, Hyderabad"
+put --region=/Customers --key=C004 --value="Diego Alvarez, London"
+
+list regions
+describe region --name=/Customers

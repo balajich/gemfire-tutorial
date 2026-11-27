@@ -1,0 +1,45 @@
+# One locator + one cache server.
+# "hostname-for-clients=localhost" makes the locator tell clients on your
+# machine to reach the server at localhost:40404 (the published port).
+services:
+  locator:
+    build: ./docker
+    image: geode-tutorial:2.0.4
+    container_name: geode-locator
+    hostname: locator
+    ports:
+      - "10334:10334"   # locator (clients connect here)
+      - "1099:1099"     # JMX manager
+      - "7070:7070"     # Pulse web UI: http://localhost:7070/pulse
+    command:
+      - bash
+      - -c
+      - >-
+        gfsh start locator --name=locator1 --port=10334
+        --hostname-for-clients=localhost
+        --J=-Dgemfire.jmx-manager-hostname-for-clients=localhost
+        && tail -F /data/locator1/locator1.log
+    healthcheck:
+      test: ["CMD", "gfsh", "-e", "connect --locator=localhost[10334]", "-e", "list members"]
+      interval: 10s
+      timeout: 30s
+      retries: 12
+      start_period: 20s
+
+  server:
+    image: geode-tutorial:2.0.4
+    container_name: geode-server
+    hostname: server
+    depends_on:
+      locator:
+        condition: service_healthy
+    ports:
+      - "40404:40404"   # cache server (clients get this address from the locator)
+    command:
+      - bash
+      - -c
+      - >-
+        gfsh start server --name=server1 --server-port=40404
+        --locators=locator[10334]
+        --hostname-for-clients=localhost
+        && tail -F /data/server1/server1.log
