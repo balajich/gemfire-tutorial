@@ -1,4 +1,0 @@
-I am new to gemfire. 
-Create tutorial plan to lean gemfire
-Run Gemfire in docker
-Create a simple java application to read from gem fire
